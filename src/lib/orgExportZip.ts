@@ -43,9 +43,6 @@ function getDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
-const LOGO_TEXT = "Nexus OS";
-const FONT = "Inter, system-ui, -apple-system, sans-serif";
-
 // Render a BPMN XML to a PNG blob using an offscreen bpmn-js canvas
 async function renderBpmnToPng(bpmnXml: string): Promise<Blob | null> {
   try {
@@ -89,20 +86,18 @@ async function renderBpmnToPng(bpmnXml: string): Promise<Blob | null> {
       if (parts.length === 4) { svgW = parts[2]; svgH = parts[3]; }
     }
 
-    // Render to canvas with logo
+    // Render the diagram without a logo or footer
     const dpr = 2;
-    const logoH = 40;
-    const totalH = svgH + logoH;
     const offCanvas = document.createElement("canvas");
     offCanvas.width = svgW * dpr;
-    offCanvas.height = totalH * dpr;
+    offCanvas.height = svgH * dpr;
     const ctx = offCanvas.getContext("2d");
     if (!ctx) return null;
     ctx.scale(dpr, dpr);
 
     // White background
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, svgW, totalH);
+    ctx.fillRect(0, 0, svgW, svgH);
 
     // Draw the BPMN SVG
     const img = new Image();
@@ -113,12 +108,6 @@ async function renderBpmnToPng(bpmnXml: string): Promise<Blob | null> {
       img.onload = () => {
         ctx.drawImage(img, 0, 0, svgW, svgH);
         URL.revokeObjectURL(url);
-
-        // Draw Nexus OS logo text at bottom-left
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = `bold 14px ${FONT}`;
-        ctx.textAlign = "left";
-        ctx.fillText(LOGO_TEXT, 16, totalH - 14);
 
         offCanvas.toBlob((blob) => resolve(blob), "image/png");
       };
