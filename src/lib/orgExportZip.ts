@@ -1,14 +1,25 @@
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
-import { supabase } from "@/integrations/supabase/client";
 import type { Project, Folder } from "@/lib/api";
 import type {
   OrganizationPosition,
   OrganizationMember,
-  OrganizationGroup,
 } from "@/lib/organizationApi";
 
+export interface OrgExportSelection {
+  bpmn: boolean;
+  png: boolean;
+  processMetadata: boolean;
+  organization: boolean;
+  systems: boolean;
+}
+
+export const DEFAULT_ORG_EXPORT_SELECTION: OrgExportSelection = {
+  bpmn: true, png: true, processMetadata: true, organization: true, systems: true,
+};
+
 interface ExportOptions {
+  selection?: OrgExportSelection;
   orgId: string;
   orgName: string;
   projects: Project[];
@@ -85,7 +96,8 @@ async function renderBpmnToPng(bpmnXml: string): Promise<Blob | null> {
     const offCanvas = document.createElement("canvas");
     offCanvas.width = svgW * dpr;
     offCanvas.height = totalH * dpr;
-    const ctx = offCanvas.getContext("2d")!;
+    const ctx = offCanvas.getContext("2d");
+    if (!ctx) return null;
     ctx.scale(dpr, dpr);
 
     // White background
@@ -133,10 +145,16 @@ function buildFolderPath(folderId: string | null, folderMap: Map<string, Folder>
   return sanitize(folder.name);
 }
 
-export async function exportOrgZip(opts: ExportOptions) {
+export async function buildOrgZip(
+  opts: ExportOptions,
+  renderPng: (xml: string) => Promise<Blob | null> = renderBpmnToPng,
+) {
+  const selection = opts.selection ?? DEFAULT_ORG_EXPORT_SELECTION;
+  if (!Object.values(selection).some(Boolean)) throw new Error("No export content selected");
   const zip = new JSZip();
   const rootName = `EXPORT_${sanitize(opts.orgName)}`;
-  const root = zip.folder(rootName)!;
+  const root = zip.folder(rootName);
+  if (!root) throw new Error("Could not create export folder");
 
   // Build folder lookup
   const folderMap = new Map<string, Folder>();
@@ -145,23 +163,23 @@ export async function exportOrgZip(opts: ExportOptions) {
   }
 
   // --- Prosessit ---
-  const prosessitFolder = root.folder("Prosessit")!;
   const orgProjects = opts.projects.filter(
     (p) => p.organization_id === opts.orgId && !p.is_template
   );
 
-  for (const project of orgProjects) {
+  for (const project of (selection.bpmn || selection.png || selection.processMetadata ? orgProjects : [])) {
     const folderPath = buildFolderPath(project.folder_id, folderMap);
-    const subFolder = prosessitFolder.folder(folderPath)!;
+    const subFolder = root.folder(`Prosessit/${folderPath}`);
+    if (!subFolder) continue;
     const safeName = sanitize(project.name);
 
     // BPMN XML
     if (project.bpmn_xml) {
-      subFolder.file(`${safeName}.bpmn`, project.bpmn_xml);
+      if (selection.bpmn) subFolder.file(`${safeName}.bpmn`, project.bpmn_xml);
 
       // PNG render of BPMN
-      try {
-        const pngBlob = await renderBpmnToPng(project.bpmn_xml);
+      if (selection.png) try {
+        const pngBlob = await renderPng(project.bpmn_xml);
         if (pngBlob) {
           subFolder.file(`${safeName}.png`, pngBlob);
         }
@@ -199,11 +217,10 @@ export async function exportOrgZip(opts: ExportOptions) {
         description: s.description || null,
       })),
     };
-    subFolder.file(`${safeName}_metadata.json`, JSON.stringify(metadata, null, 2));
+    if (selection.processMetadata) subFolder.file(`${safeName}_metadata.json`, JSON.stringify(metadata, null, 2));
   }
 
   // --- Organisaatio ---
-  const orgFolder = root.folder("Organisaatio")!;
   const groupsData = {
     groups: opts.groups.map((g) => ({
       name: g.name,
@@ -222,10 +239,9 @@ export async function exportOrgZip(opts: ExportOptions) {
       accepted: !!m.accepted_at,
     })),
   };
-  orgFolder.file("ryhmat_ja_roolit.json", JSON.stringify(groupsData, null, 2));
+  if (selection.organization) root.file("Organisaatio/ryhmat_ja_roolit.json", JSON.stringify(groupsData, null, 2));
 
   // --- IT Järjestelmät ---
-  const itFolder = root.folder("IT_Jarjestelmat")!;
   const systemsData = opts.systemTags.map((tag) => ({
     name: tag.tag_name,
     description: tag.description || null,
@@ -234,7 +250,13 @@ export async function exportOrgZip(opts: ExportOptions) {
       ? opts.positions.find((p) => p.id === tag.admin_position_id)?.name || null
       : null,
   }));
-  itFolder.file("jarjestelmalistaus.json", JSON.stringify(systemsData, null, 2));
+  if (selection.systems) root.file("IT_Jarjestelmat/jarjestelmalistaus.json", JSON.stringify(systemsData, null, 2));
+
+  return zip;
+}
+
+export async function exportOrgZip(opts: ExportOptions) {
+  const zip = await buildOrgZip(opts);
 
   // Generate and download
   const blob = await zip.generateAsync({ type: "blob" });

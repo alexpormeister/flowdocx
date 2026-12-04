@@ -1,5 +1,9 @@
 # PD process handbook
 
+## Organization export selection
+- [x] Add file-type selection before downloading the organization ZIP
+- [x] Verify selected ZIP contents and the signed-in download flow
+
 ## Current delivery: foundation
 - [ ] Organization navigation and existing-folder tree with breadcrumbs
 - [ ] Organization-scoped data model and inherited folder permissions

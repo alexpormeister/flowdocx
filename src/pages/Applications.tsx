@@ -12,7 +12,9 @@ import {
 } from "@/lib/organizationApi";
 import { getProjects, getFolders } from "@/lib/api";
 import { getAllSystemTagGroups } from "@/lib/presentationApi";
-import { exportOrgZip } from "@/lib/orgExportZip";
+import { exportOrgZip, DEFAULT_ORG_EXPORT_SELECTION } from "@/lib/orgExportZip";
+import OrgExportDialog from "@/components/applications/OrgExportDialog";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
@@ -54,12 +56,15 @@ const TOOLS: { id: ToolTab; label: string; icon: React.ElementType; description:
 
 export default function Applications() {
   const { user } = useAuth();
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const orgId = searchParams.get("org");
   const initialTab = searchParams.get("tab") as ToolTab | null;
   const [activeTab, setActiveTab] = useState<ToolTab>(initialTab && TOOLS.some(t => t.id === initialTab) ? initialTab : "dashboard");
   const [exporting, setExporting] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportSelection, setExportSelection] = useState({ ...DEFAULT_ORG_EXPORT_SELECTION });
 
   const { data: organizations = [] } = useQuery({
     queryKey: ["organizations"],
@@ -134,22 +139,23 @@ export default function Applications() {
   }, [selectedOrg]);
 
   const handleExportOrg = async () => {
-    if (!orgId || !selectedOrg) return;
+    if (!orgId || !selectedOrg || !Object.values(exportSelection).some(Boolean)) return;
     setExporting(true);
     try {
       const [projects, folders, tags, positions, members, groups] = await Promise.all([
-        getProjects(),
-        getFolders(),
-        getOrganizationTags(orgId),
-        getOrganizationPositions(orgId),
-        getOrganizationMembers(orgId),
-        getOrganizationGroupsWithPositions(orgId),
+        exportSelection.bpmn || exportSelection.png || exportSelection.processMetadata ? getProjects() : Promise.resolve([]),
+        exportSelection.bpmn || exportSelection.png || exportSelection.processMetadata ? getFolders() : Promise.resolve([]),
+        exportSelection.systems ? getOrganizationTags(orgId) : Promise.resolve([]),
+        exportSelection.organization || exportSelection.systems ? getOrganizationPositions(orgId) : Promise.resolve([]),
+        exportSelection.organization ? getOrganizationMembers(orgId) : Promise.resolve([]),
+        exportSelection.organization ? getOrganizationGroupsWithPositions(orgId) : Promise.resolve([]),
       ]);
 
       // Resolve position names for groups
       const positionMap = new Map(positions.map((p) => [p.id, p.name]));
 
       await exportOrgZip({
+        selection: exportSelection,
         orgId,
         orgName: selectedOrg.name,
         projects,
@@ -168,10 +174,11 @@ export default function Applications() {
           admin_position_id: t.admin_position_id,
         })),
       });
-      toast.success("Export valmis!");
+      setExportOpen(false);
+      toast.success(language === "fi" ? "Vienti valmis!" : "Export complete!");
     } catch (err) {
       console.error(err);
-      toast.error("Export epäonnistui");
+      toast.error(language === "fi" ? "Vienti epäonnistui" : "Export failed");
     } finally {
       setExporting(false);
     }
@@ -197,13 +204,15 @@ export default function Applications() {
           variant="outline"
           size="sm"
           className="gap-1.5 shrink-0 border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground"
-          onClick={handleExportOrg}
+          onClick={() => setExportOpen(true)}
+          aria-label={language === "fi" ? "Vie organisaatio" : "Export organization"}
           disabled={exporting}
         >
           <Download className="w-4 h-4" />
-          <span className="hidden sm:inline">{exporting ? "Viedään..." : "Vie organisaatio"}</span>
+          <span className="hidden sm:inline">{language === "fi" ? "Vie organisaatio" : "Export organization"}</span>
         </Button>
       </header>
+      <OrgExportDialog open={exportOpen} onOpenChange={setExportOpen} selection={exportSelection} onSelectionChange={setExportSelection} exporting={exporting} onExport={handleExportOrg} orgName={selectedOrg.name} themeStyle={orgThemeStyle} />
 
       <div className="flex-1 overflow-hidden bg-muted/20 lg:flex">
         <aside className="border-b bg-card/80 p-3 lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:p-4">
