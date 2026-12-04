@@ -28,6 +28,7 @@ export type Database = {
           user_email: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           lifecycle_id: string
           to_stage_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           from_stage_id: string
@@ -112,6 +114,7 @@ export type Database = {
           linked_lifecycle_id: string
           stage_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -148,6 +151,7 @@ export type Database = {
           project_id: string
           stage_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -190,6 +194,7 @@ export type Database = {
           position_x: number
           position_y: number
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
@@ -239,6 +244,7 @@ export type Database = {
           name: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -270,18 +276,19 @@ export type Database = {
           folders_data: Json | null
           id: string
           members_data: Json | null
-          org_data: Json
+          org_data: NonNullable<Json>
           original_org_id: string
           projects_data: Json | null
           restored_at: string | null
         }
+        ComputedFields: never
         Insert: {
           deleted_at?: string
           deleted_by?: string | null
           folders_data?: Json | null
           id?: string
           members_data?: Json | null
-          org_data: Json
+          org_data: NonNullable<Json>
           original_org_id: string
           projects_data?: Json | null
           restored_at?: string | null
@@ -292,7 +299,7 @@ export type Database = {
           folders_data?: Json | null
           id?: string
           members_data?: Json | null
-          org_data?: Json
+          org_data?: NonNullable<Json>
           original_org_id?: string
           projects_data?: Json | null
           restored_at?: string | null
@@ -307,6 +314,7 @@ export type Database = {
           linked_project_id: string
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           element_id: string
@@ -348,6 +356,7 @@ export type Database = {
           shared_with_email: string
           shared_with_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -389,6 +398,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
@@ -439,6 +449,7 @@ export type Database = {
           member_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -488,6 +499,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled?: boolean
@@ -521,6 +533,7 @@ export type Database = {
           id: string
           position_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -558,6 +571,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -596,6 +610,7 @@ export type Database = {
           title: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -649,6 +664,7 @@ export type Database = {
           parent_position_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -694,6 +710,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -736,6 +753,7 @@ export type Database = {
           price_amount: number
           tag_name: string
         }
+        ComputedFields: never
         Insert: {
           admin_position_id?: string | null
           billing_cycle?: string
@@ -801,6 +819,7 @@ export type Database = {
           suspended_reason: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string | null
           business_id?: string | null
@@ -840,6 +859,7 @@ export type Database = {
           process_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string
           comment?: string
@@ -880,6 +900,7 @@ export type Database = {
           system_id: string | null
           task: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_decision?: boolean
@@ -944,6 +965,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           bpmn_model_id?: string | null
           created_at?: string
@@ -1001,6 +1023,7 @@ export type Database = {
           name: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1030,6 +1053,7 @@ export type Database = {
           name: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1064,6 +1088,7 @@ export type Database = {
           organization_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1114,6 +1139,7 @@ export type Database = {
           submitted_by: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_description?: string | null
@@ -1162,6 +1188,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           avatar_url?: string | null
@@ -1196,6 +1223,7 @@ export type Database = {
           shared_with_email: string
           shared_with_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1245,6 +1273,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bpmn_xml: string
           created_at?: string
@@ -1310,6 +1339,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1333,6 +1363,7 @@ export type Database = {
           id: string
           system_tag_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -1398,7 +1429,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      get_current_user_email: { Args: never; Returns: string }
+      get_current_user_email: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_folder_system_tags: {
         Args: { _folder_id: string }
         Returns: string[]
